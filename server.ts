@@ -12,20 +12,8 @@ async function startServer() {
   app.use(express.json());
 
   // API Routes
-  // Mock data for dashboard
-  app.get("/api/dashboard", (req, res) => {
-    res.json({
-      gciProtected: 2847392,
-      revenueLeakage: 127450,
-      aiRescued: 1924501,
-      conversionRate: 34.2,
-      leads: [
-        { id: 1, name: "Sebastian Vasseur", asset: "Penthouse", sentiment: "HOT", score: 92, time: "2m ago", location: "Yorkville" },
-        { id: 2, name: "Elena Rodriguez", asset: "Detached", sentiment: "WARM", score: 88, time: "14m ago", location: "Forest Hill" },
-        { id: 3, name: "Marcus Tan", asset: "Commercial", sentiment: "NEUTRAL", score: 65, time: "45m ago", location: "The Annex" },
-        { id: 4, name: "Sarah Jenkins", asset: "Condo", sentiment: "COLD", score: 42, time: "1h ago", location: "Rosedale" },
-      ]
-    });
+  app.get("/api/health", (req, res) => {
+    res.json({ status: "ok", service: "ARGUS Core" });
   });
 
   // Vite middleware for development

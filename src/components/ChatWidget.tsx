@@ -4,7 +4,13 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
 import { GoogleGenAI } from "@google/genai";
 
-export const ChatWidget = () => {
+import { User as FirebaseUser } from 'firebase/auth';
+
+interface ChatWidgetProps {
+  user: FirebaseUser | null;
+}
+
+export const ChatWidget = ({ user }: ChatWidgetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<{ role: 'user' | 'bot'; text: string }[]>([
@@ -37,6 +43,8 @@ export const ChatWidget = () => {
             parts: [{ text: `You are the 'Internal Concierge' for ARGUS Sales Closer, a luxury real estate platform. 
             Your tone is elite, professional, and efficient. 
             You help agents with lead intelligence, drafting outreach, and GCI analysis.
+            
+            Agent Identity: ${user?.displayName || 'Principal Partner'} (${user?.email || 'Unknown Email'})
             
             Context: The agent is looking at their dashboard. 
             Hottest leads: Sebastian Vasseur (Penthouse, 92% score), Elena Rodriguez (Detached, 88% score).
@@ -74,7 +82,7 @@ export const ChatWidget = () => {
             {/* Header */}
             <div className="p-4 bg-argus-sidebar border-b border-argus-gold/10 flex justify-between items-center">
               <div>
-                <h3 className="font-serif text-lg font-bold text-argus-ink">AI Concierge</h3>
+                <h3 className="font-serif text-lg font-bold text-white">AI Concierge</h3>
                 <p className="text-[10px] uppercase tracking-widest text-argus-gold font-bold">Argus Intelligence Active</p>
               </div>
               <button 

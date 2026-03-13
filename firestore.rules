@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, name, email, role, agency, photoURL
+    //
+    // Collection: leads
+    // Fields: name, location, asset, sentiment, score, time, agentUid, status
+    //
+    // Collection: alerts
+    // Fields: type, title, desc, time, agentUid
+    //
+    // Collection: analytics
+    // Fields: gciProtected, revenueLeakage, aiRescued, conversionRate, agentUid
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "kingnarmer702@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isAgentOwner(data) {
+      return isAuthenticated() && data.agentUid == request.auth.uid;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['uid', 'name', 'email', 'role', 'agency', 'photoURL']) &&
+             data.uid is string && data.name is string && data.name.size() > 0 &&
+             data.email is string && data.role in ['admin', 'agent'];
+    }
+
+    function isValidLead(data) {
+      return hasOnlyAllowedFields(['name', 'location', 'asset', 'sentiment', 'score', 'time', 'agentUid', 'status']) &&
+             data.name is string && data.sentiment in ['HOT', 'WARM', 'NEUTRAL', 'COLD'] &&
+             data.score is int && data.agentUid is string;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && (isOwner(uid) || isAdmin());
+      allow update: if isAuthenticated() && isValidUser(request.resource.data) && (isOwner(uid) || isAdmin());
+    }
+
+    match /leads/{leadId} {
+      allow read: if isAuthenticated() && (resource.data.agentUid == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidLead(request.resource.data) && (request.resource.data.agentUid == request.auth.uid || isAdmin());
+      allow update: if isAuthenticated() && isValidLead(request.resource.data) && (resource.data.agentUid == request.auth.uid || isAdmin());
+      allow delete: if isAuthenticated() && (resource.data.agentUid == request.auth.uid || isAdmin());
+    }
+
+    match /alerts/{alertId} {
+      allow read: if isAuthenticated() && (resource.data.agentUid == request.auth.uid || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /analytics/{agentUid} {
+      allow read: if isOwner(agentUid) || isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}

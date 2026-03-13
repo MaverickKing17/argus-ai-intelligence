@@ -5,13 +5,13 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Playfair Display", serif;
   
-  --color-argus-bg: #0A0A0A;
-  --color-argus-sidebar: #141414;
-  --color-argus-card: #1A1A1A;
+  --color-argus-bg: #0F0F11;
+  --color-argus-sidebar: #151518;
+  --color-argus-card: #1C1C21;
   --color-argus-ink: #FFFFFF;
-  --color-argus-ink-muted: #A1A1AA;
-  --color-argus-gold: #C5A059;
-  --color-argus-gold-muted: #D4B982;
+  --color-argus-ink-muted: #8E9299;
+  --color-argus-gold: #D4AF37;
+  --color-argus-gold-muted: #B8860B;
 }
 
 @layer base {
