@@ -1,0 +1,7 @@
+{
+  "name": "ARGUS Sales Closer",
+  "description": "Financial Command Centre for luxury real estate teams, featuring real-time GCI tracking and AI-powered lead intelligence.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
